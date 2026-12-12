@@ -21,8 +21,6 @@ Lisensi dataset: CC0: Public Domain, sebagaimana tercantum pada halaman dataset 
 | airlines.csv | 14 | 2 | 359 |
 | airports.csv | 322 | 7 | 23.867 |
 
-Dataset asli tidak digandakan. Unduh dan ekstrak ketiga file CSV ke direktori `data/` sebelum memulai.
-
 ## 3. Arsitektur
 
 ```mermaid
