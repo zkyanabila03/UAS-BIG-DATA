@@ -13,7 +13,7 @@ Proyek UAS Analisis Big Data menggunakan Hadoop HDFS, YARN MapReduce, dan Apache
 
 Sumber: U.S. Department of Transportation (Bureau of Transportation Statistics), [2015 Flight Delays and Cancellations — Kaggle](https://www.kaggle.com/datasets/usdot/flight-delays).
 
-Lisensi dataset: CC0: Public Domain, sebagaimana tercantum pada halaman dataset Kaggle. Tanggal pengunduhan oleh kelompok: **isi sesuai tanggal pengunduhan sebenarnya sebelum pengumpulan**.
+Lisensi dataset: CC0: Public Domain, sebagaimana tercantum pada halaman dataset Kaggle. Tanggal pengunduhan oleh kelompok: **5 Desember 2026**.
 
 | File | Baris data | Kolom | Ukuran (byte) |
 |---|---:|---:|---:|
