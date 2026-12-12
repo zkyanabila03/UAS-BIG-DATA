@@ -1,0 +1,56 @@
+import csv
+import json
+from datetime import datetime, timedelta
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+SOURCE = ROOT / "data" / "flights.csv"
+OUTPUT = ROOT / "streaming" / "events"
+TOTAL = 100_000
+PART_SIZE = 20_000
+
+events = []
+with SOURCE.open(encoding="utf-8-sig", newline="") as source:
+    for row_number, row in enumerate(csv.DictReader(source), start=1):
+        # Hanya penerbangan dengan waktu kedatangan yang valid.
+        if row["CANCELLED"] != "0" or row["DIVERTED"] != "0" or not row["ARRIVAL_DELAY"].strip():
+            continue
+        day = datetime(int(row["YEAR"]), int(row["MONTH"]), int(row["DAY"]))
+        hhmm = int(row["SCHEDULED_DEPARTURE"])
+        hour, minute = divmod(hhmm, 100)
+        if not (0 <= hour < 24 and 0 <= minute < 60) and hhmm != 2400:
+            continue
+        # Waktu jadwal lokal asal; dipakai sebagai waktu historis simulasi,
+        # bukan konversi zona waktu aktual. 2400 berarti hari berikutnya.
+        event_time = day + timedelta(hours=hour, minutes=minute)
+        delay = int(row["ARRIVAL_DELAY"])
+        events.append({
+            "event_id": f"flight-{row_number}",
+            "event_time": event_time.isoformat(timespec="seconds"),
+            "airline": row["AIRLINE"],
+            "origin_airport": row["ORIGIN_AIRPORT"],
+            "destination_airport": row["DESTINATION_AIRPORT"],
+            "arrival_delay": delay,
+            "delayed": int(delay >= 15),
+        })
+        if len(events) == TOTAL:
+            break
+
+if len(events) != TOTAL:
+    raise RuntimeError(f"Event valid tidak mencukupi: {len(events):,}")
+
+# Urutan waktu untuk replay data historis secara bertahap.
+events.sort(key=lambda event: (event["event_time"], event["event_id"]))
+OUTPUT.mkdir(parents=True, exist_ok=True)
+for start in range(0, TOTAL, PART_SIZE):
+    part = events[start:start + PART_SIZE]
+    path = OUTPUT / f"flight_events_{start // PART_SIZE + 1:02d}.jsonl"
+    with path.open("w", encoding="utf-8", newline="\n") as file:
+        for event in part:
+            file.write(json.dumps(event, ensure_ascii=False, separators=(",", ":")) + "\n")
+    print(f"{path.name}: {len(part):,} event")
+
+print(f"TOTAL EVENT: {len(events):,}")
+print("Timestamp awal :", events[0]["event_time"])
+print("Timestamp akhir:", events[-1]["event_time"])
+print("PASS: 5 file JSON Lines siap untuk replay Kafka.")

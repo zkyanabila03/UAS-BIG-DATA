@@ -1,0 +1,26 @@
+# Raw dataset
+data/*.csv
+data/*.zip
+data/*.parquet
+data/*.jsonl
+
+# Generated output
+output/
+*.parquet
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/
+
+# Environment
+.env
+.wslconfig
+.wslconfig.txt
+
+# IDE
+.vscode/
+
+# Logs
+*.log
